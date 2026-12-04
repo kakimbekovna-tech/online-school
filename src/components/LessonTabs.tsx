@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { Comment, Lesson, Timecode } from '../types/lesson'
 import { cn, pluralize } from '../lib/utils'
 import { CommentsTab } from './tabs/CommentsTab'
+import { DescriptionTab } from './tabs/DescriptionTab'
 import { MaterialsTab } from './tabs/MaterialsTab'
 import { SummaryTab } from './tabs/SummaryTab'
 
-type TabId = 'summary' | 'materials' | 'comments'
+type TabId = 'description' | 'materials' | 'summary' | 'comments'
 
 interface LessonTabsProps {
   lesson: Lesson
@@ -20,9 +21,10 @@ interface LessonTabsProps {
 }
 
 const BASE_TABS: { id: TabId; label: string }[] = [
+  { id: 'description', label: 'Описание' },
+  { id: 'materials', label: 'Файлы к уроку' },
   { id: 'summary', label: 'Конспект' },
-  { id: 'materials', label: 'Материалы' },
-  { id: 'comments', label: 'Вопросы' },
+  { id: 'comments', label: 'Комментарии' },
 ]
 
 export function LessonTabs({
@@ -38,8 +40,8 @@ export function LessonTabs({
   const tabs = enableComments
     ? BASE_TABS
     : BASE_TABS.filter((t) => t.id !== 'comments')
-  const [tab, setTab] = useState<TabId>('summary')
-  const safeTab = tabs.some((t) => t.id === tab) ? tab : 'summary'
+  const [tab, setTab] = useState<TabId>('description')
+  const safeTab = tabs.some((t) => t.id === tab) ? tab : 'description'
 
   const selectTab = (id: TabId) => {
     setTab(id)
@@ -71,8 +73,10 @@ export function LessonTabs({
             >
               <span className="inline-flex items-center gap-2">
                 {item.label}
-                {item.id === 'materials' && (
-                  <span className="hidden text-muted sm:inline">и ссылки</span>
+                {item.id === 'materials' && lesson.materials.length > 0 && (
+                  <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                    {lesson.materials.length}
+                  </span>
                 )}
                 {item.id === 'comments' && (
                   <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-800 dark:bg-brand-900/50 dark:text-brand-200">
@@ -89,9 +93,9 @@ export function LessonTabs({
       </div>
 
       <div className="p-4 sm:p-5" role="tabpanel">
-        {safeTab === 'summary' && (
-          <SummaryTab
-            html={lesson.summary.html}
+        {safeTab === 'description' && (
+          <DescriptionTab
+            description={lesson.description}
             timecodes={lesson.timecodes}
             activeTimecodeId={activeTimecodeId}
             lessonId={lesson.id}
@@ -100,6 +104,7 @@ export function LessonTabs({
           />
         )}
         {safeTab === 'materials' && <MaterialsTab materials={lesson.materials} />}
+        {safeTab === 'summary' && <SummaryTab html={lesson.summary.html} />}
         {safeTab === 'comments' && enableComments && (
           <CommentsTab comments={comments} onAddComment={onAddComment} />
         )}

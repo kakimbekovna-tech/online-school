@@ -47,6 +47,8 @@ export interface Lesson {
   progress: number
   /** Demo flag for paid / PRO content (visual badge only for now). */
   isLocked?: boolean
+  /** Short lesson overview shown in the «Описание» tab. */
+  description: string
   timecodes: Timecode[]
   summary: LessonSummary
   materials: Material[]

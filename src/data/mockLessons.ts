@@ -27,6 +27,8 @@ export const mockLessons: Lesson[] = [
     thumbnailUrl: SAMPLE.thumbBunny,
     watched: false,
     progress: 0.35,
+    description:
+      'Пошаговый разбор воронки продаж для онлайн-курса: от первого касания до оплаты. Узнаете, где обычно теряются заявки, какой lead magnet удерживает внимание и как выстроить прогрев без навязчивых CTA.',
     timecodes: [
       { id: 't1-1', time: 0, formattedTime: '00:00', title: 'Зачем нужна воронка и где теряются продажи' },
       { id: 't1-2', time: 95, formattedTime: '01:35', title: 'Карта касаний: от холодного трафика до оплаты' },
@@ -114,6 +116,8 @@ export const mockLessons: Lesson[] = [
     thumbnailUrl: SAMPLE.thumbElephants,
     watched: true,
     progress: 1,
+    description:
+      'Практический мастер-класс по упаковке оффера: формула «результат + срок + доказательство», живые примеры и черновик оффера прямо во время урока. Подходит для курсов и B2B-услуг.',
     timecodes: [
       { id: 't2-1', time: 0, formattedTime: '00:00', title: 'Формула оффера: результат + срок + доказательство' },
       { id: 't2-2', time: 120, formattedTime: '02:00', title: 'Как убрать «воду» из описания курса' },
@@ -184,6 +188,8 @@ export const mockLessons: Lesson[] = [
     thumbnailUrl: SAMPLE.thumbSintel,
     watched: false,
     progress: 0.12,
+    description:
+      'Разбор реального запуска: 87 оплат за 18 дней. Смотрим бюджет, прогрев, эфиры, точки потери заявок и метрики CAC / конверсия / LTV — с выводами, которые можно повторить в своём потоке.',
     timecodes: [
       { id: 't3-1', time: 0, formattedTime: '00:00', title: 'Контекст: ниша, оффер, бюджет' },
       { id: 't3-2', time: 150, formattedTime: '02:30', title: 'Что сработало в прогреве' },
@@ -248,6 +254,8 @@ export const mockLessons: Lesson[] = [
     watched: false,
     progress: 0,
     isLocked: true,
+    description:
+      'Готовые скрипты для Direct и WhatsApp: первое сообщение без давления, ответы на «дорого» и мягкое закрытие на созвон или оплату. PRO-урок с библиотекой шаблонов.',
     timecodes: [
       { id: 't4-1', time: 0, formattedTime: '00:00', title: 'Структура первого сообщения' },
       { id: 't4-2', time: 5, formattedTime: '00:05', title: 'Как отвечать на «дорого»' },
@@ -293,6 +301,8 @@ export const mockLessons: Lesson[] = [
     watched: false,
     progress: 0,
     isLocked: true,
+    description:
+      'Как удержать студента в первые дни после оплаты: welcome-цепочка, быстрый win, роль куратора и сигналы оттока. Карта касаний на 7 дней и чек-лист первых 48 часов.',
     timecodes: [
       { id: 't5-1', time: 0, formattedTime: '00:00', title: 'Первые 48 часов после оплаты' },
       { id: 't5-2', time: 6, formattedTime: '00:06', title: 'Онбординг без перегруза' },
