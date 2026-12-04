@@ -24,6 +24,7 @@ export interface VideoPlayerHandle {
   seekTo: (time: number, autoplay?: boolean) => void
   getCurrentTime: () => number
   getDuration: () => number
+  focus: () => void
 }
 
 interface VideoPlayerProps {
@@ -81,6 +82,9 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       },
       getDuration() {
         return videoRef.current?.duration || 0
+      },
+      focus() {
+        containerRef.current?.focus({ preventScroll: true })
       },
     }))
 
@@ -188,7 +192,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     return (
       <div
         ref={containerRef}
-        className="group relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg outline-none"
+        className="video-player-shell group relative overflow-hidden rounded-xl bg-black shadow-lg outline-none"
         tabIndex={0}
         onKeyDown={onKeyDown}
         onMouseMove={bumpControls}

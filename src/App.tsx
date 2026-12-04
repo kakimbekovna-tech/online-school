@@ -346,6 +346,15 @@ export default function App() {
               onTimecodeSelect={handleTimecodeSelect}
               onAddComment={handleAddComment}
               onCopied={setToast}
+              onTabChange={() => {
+                // Defer past the tab button's click-focus, then return
+                // keyboard control to the player (Space / arrows / etc.).
+                window.requestAnimationFrame(() => {
+                  window.setTimeout(() => {
+                    playerRef.current?.focus()
+                  }, 0)
+                })
+              }}
             />
           </div>
 

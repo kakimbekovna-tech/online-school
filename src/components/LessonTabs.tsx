@@ -15,6 +15,8 @@ interface LessonTabsProps {
   onTimecodeSelect: (item: Timecode) => void
   onAddComment: (text: string) => void
   onCopied?: (message: string) => void
+  /** Keep keyboard shortcuts on the player after a tab click steals focus. */
+  onTabChange?: (tab: TabId) => void
 }
 
 const BASE_TABS: { id: TabId; label: string }[] = [
@@ -31,12 +33,18 @@ export function LessonTabs({
   onTimecodeSelect,
   onAddComment,
   onCopied,
+  onTabChange,
 }: LessonTabsProps) {
   const tabs = enableComments
     ? BASE_TABS
     : BASE_TABS.filter((t) => t.id !== 'comments')
   const [tab, setTab] = useState<TabId>('summary')
   const safeTab = tabs.some((t) => t.id === tab) ? tab : 'summary'
+
+  const selectTab = (id: TabId) => {
+    setTab(id)
+    onTabChange?.(id)
+  }
 
   return (
     <section className="rounded-2xl border border-line bg-surface-elevated">
@@ -53,7 +61,7 @@ export function LessonTabs({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setTab(item.id)}
+              onClick={() => selectTab(item.id)}
               className={cn(
                 'relative shrink-0 whitespace-nowrap rounded-t-lg px-3 py-2.5 text-sm font-medium transition',
                 active
