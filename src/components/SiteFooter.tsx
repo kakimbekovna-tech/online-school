@@ -1,8 +1,15 @@
 import { MessageCircle, Send } from 'lucide-react'
-import { formatPrice, schoolConfig, telegramLink, whatsAppLink } from '../config/school'
+import {
+  formatPrice,
+  purchaseMessage,
+  schoolConfig,
+  telegramLink,
+  whatsAppLink,
+} from '../config/school'
 
 export function SiteFooter() {
   const { brand, cta } = schoolConfig
+  const message = purchaseMessage()
 
   return (
     <footer className="mt-10 border-t border-line bg-surface-elevated">
@@ -17,7 +24,7 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap gap-2">
           <a
-            href={whatsAppLink()}
+            href={whatsAppLink(message)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700"
@@ -26,7 +33,7 @@ export function SiteFooter() {
             WhatsApp
           </a>
           <a
-            href={telegramLink()}
+            href={telegramLink(message)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/30"

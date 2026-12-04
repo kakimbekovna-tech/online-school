@@ -98,8 +98,11 @@ export function whatsAppLink(message = schoolConfig.cta.defaultMessage): string 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 }
 
-export function telegramLink(): string {
-  return `https://t.me/${schoolConfig.cta.managerTelegram.replace(/^@/, '')}`
+export function telegramLink(message?: string): string {
+  const user = schoolConfig.cta.managerTelegram.replace(/^@/, '')
+  // Prefill works best on mobile Telegram; desktop opens the chat either way.
+  if (!message) return `https://t.me/${user}`
+  return `https://t.me/${user}?text=${encodeURIComponent(message)}`
 }
 
 /** Apply accent palette via `data-accent` on <html> — CSS maps it to brand tokens. */
