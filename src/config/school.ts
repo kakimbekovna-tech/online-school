@@ -1,9 +1,10 @@
 /**
  * White-label school config.
  *
- * Client-specific values come from VITE_* env vars (Vercel Environment Variables
- * or local `.env.local`). The fallbacks below are safe demo placeholders only —
- * never put real client contacts/prices in git.
+ * Client-specific values come only from VITE_* env vars
+ * (Vercel Environment Variables or local `.env.local`).
+ * No client brand / contact / price fallbacks are embedded in the bundle —
+ * missing env yields empty strings (set `.env.local` or Vercel env).
  */
 export type AccentColor = 'indigo' | 'emerald' | 'rose' | 'amber'
 
@@ -42,7 +43,7 @@ export interface SchoolConfig {
 
 const ACCENTS: AccentColor[] = ['indigo', 'emerald', 'rose', 'amber']
 
-function envString(key: keyof ImportMetaEnv, fallback: string): string {
+function envString(key: keyof ImportMetaEnv, fallback = ''): string {
   const value = import.meta.env[key]
   return typeof value === 'string' && value.trim() ? value.trim() : fallback
 }
@@ -70,9 +71,9 @@ function envAccent(fallback: AccentColor = 'indigo'): AccentColor {
 
 export const schoolConfig: SchoolConfig = {
   brand: {
-    name: envString('VITE_SCHOOL_NAME', 'Demo Academy'),
-    tagline: envString('VITE_SCHOOL_TAGLINE', 'White-label EdTech media platform'),
-    logoText: envString('VITE_LOGO_TEXT', 'DA'),
+    name: envString('VITE_SCHOOL_NAME'),
+    tagline: envString('VITE_SCHOOL_TAGLINE'),
+    logoText: envString('VITE_LOGO_TEXT'),
     accentColor: envAccent('indigo'),
   },
   currency: {
@@ -81,17 +82,11 @@ export const schoolConfig: SchoolConfig = {
     locale: envString('VITE_CURRENCY_LOCALE', 'ru-KZ'),
   },
   cta: {
-    managerWhatsApp: envString('VITE_MANAGER_WHATSAPP', '77000000000'),
-    managerTelegram: envString('VITE_MANAGER_TELEGRAM', 'demo_manager'),
-    defaultMessage: envString(
-      'VITE_CTA_MESSAGE',
-      'Здравствуйте! Хочу узнать подробнее о доступе к демо-курсу.',
-    ),
-    coursePrice: envNumber('VITE_COURSE_PRICE', 45000),
-    tariffName: envString(
-      'VITE_TARIFF_NAME',
-      'Полный доступ ко всем модулям и разборам',
-    ),
+    managerWhatsApp: envString('VITE_MANAGER_WHATSAPP'),
+    managerTelegram: envString('VITE_MANAGER_TELEGRAM'),
+    defaultMessage: envString('VITE_CTA_MESSAGE'),
+    coursePrice: envNumber('VITE_COURSE_PRICE', 0),
+    tariffName: envString('VITE_TARIFF_NAME'),
   },
   features: {
     enableDarkMode: envBool('VITE_ENABLE_DARK_MODE', true),
@@ -125,19 +120,26 @@ export function formatPrice(amount = schoolConfig.cta.coursePrice): string {
 
 /** Prefill sales message for WhatsApp / Telegram handoff. */
 export function purchaseMessage(lessonTitle?: string): string {
-  const { tariffName, coursePrice } = schoolConfig.cta
+  const { tariffName, coursePrice, defaultMessage } = schoolConfig.cta
   const { symbol } = schoolConfig.currency
+  if (!tariffName) {
+    return lessonTitle
+      ? `${defaultMessage} Интересует урок: «${lessonTitle}».`.trim()
+      : defaultMessage
+  }
   const base = `Здравствуйте! Хочу оформить доступ к тарифу «${tariffName}» за ${coursePrice} ${symbol}.`
   return lessonTitle ? `${base} Интересует урок: «${lessonTitle}».` : base
 }
 
 export function whatsAppLink(message = schoolConfig.cta.defaultMessage): string {
   const phone = schoolConfig.cta.managerWhatsApp.replace(/\D/g, '')
+  if (!phone) return '#'
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 }
 
 export function telegramLink(message?: string): string {
   const user = schoolConfig.cta.managerTelegram.replace(/^@/, '')
+  if (!user) return '#'
   if (!message) return `https://t.me/${user}`
   return `https://t.me/${user}?text=${encodeURIComponent(message)}`
 }
