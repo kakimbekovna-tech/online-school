@@ -26,4 +26,7 @@ dist-ssr
 # Vercel
 .vercel
 
-.vercel
+# Env files with real client data
+.env
+.env.*.local
+!.env.example

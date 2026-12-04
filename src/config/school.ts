@@ -1,6 +1,9 @@
 /**
- * White-label school config — change this file to rebrand the whole platform.
- * Swap `brand.accentColor`, texts, contacts and feature flags before a client demo.
+ * White-label school config.
+ *
+ * Client-specific values come from VITE_* env vars (Vercel Environment Variables
+ * or local `.env.local`). The fallbacks below are safe demo placeholders only —
+ * never put real client contacts/prices in git.
  */
 export type AccentColor = 'indigo' | 'emerald' | 'rose' | 'amber'
 
@@ -37,38 +40,73 @@ export interface SchoolConfig {
   }
 }
 
+const ACCENTS: AccentColor[] = ['indigo', 'emerald', 'rose', 'amber']
+
+function envString(key: keyof ImportMetaEnv, fallback: string): string {
+  const value = import.meta.env[key]
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback
+}
+
+function envNumber(key: keyof ImportMetaEnv, fallback: number): number {
+  const raw = import.meta.env[key]
+  if (typeof raw !== 'string' || !raw.trim()) return fallback
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : fallback
+}
+
+function envBool(key: keyof ImportMetaEnv, fallback: boolean): boolean {
+  const raw = import.meta.env[key]
+  if (typeof raw !== 'string' || !raw.trim()) return fallback
+  const normalized = raw.trim().toLowerCase()
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) return true
+  if (['0', 'false', 'no', 'off'].includes(normalized)) return false
+  return fallback
+}
+
+function envAccent(fallback: AccentColor = 'indigo'): AccentColor {
+  const raw = envString('VITE_ACCENT_COLOR', fallback).toLowerCase()
+  return (ACCENTS.includes(raw as AccentColor) ? raw : fallback) as AccentColor
+}
+
 export const schoolConfig: SchoolConfig = {
   brand: {
-    name: 'Академия Практики',
-    tagline: 'Медиа-платформа обучения для экспертов',
-    logoText: 'АП',
-    accentColor: 'indigo',
+    name: envString('VITE_SCHOOL_NAME', 'Demo Academy'),
+    tagline: envString('VITE_SCHOOL_TAGLINE', 'White-label EdTech media platform'),
+    logoText: envString('VITE_LOGO_TEXT', 'DA'),
+    accentColor: envAccent('indigo'),
   },
   currency: {
-    symbol: '₸',
-    code: 'KZT',
-    locale: 'ru-KZ',
+    symbol: envString('VITE_CURRENCY_SYMBOL', '₸'),
+    code: envString('VITE_CURRENCY_CODE', 'KZT'),
+    locale: envString('VITE_CURRENCY_LOCALE', 'ru-KZ'),
   },
   cta: {
-    managerWhatsApp: '77012509063',
-    managerTelegram: 'TAKbuylife',
-    defaultMessage:
-      'Здравствуйте! Хочу узнать подробнее о полном доступе к курсу «Академия Практики».',
-    coursePrice: 45000,
-    tariffName: 'Полный доступ ко всем модулям и разборам',
+    managerWhatsApp: envString('VITE_MANAGER_WHATSAPP', '77000000000'),
+    managerTelegram: envString('VITE_MANAGER_TELEGRAM', 'demo_manager'),
+    defaultMessage: envString(
+      'VITE_CTA_MESSAGE',
+      'Здравствуйте! Хочу узнать подробнее о доступе к демо-курсу.',
+    ),
+    coursePrice: envNumber('VITE_COURSE_PRICE', 45000),
+    tariffName: envString(
+      'VITE_TARIFF_NAME',
+      'Полный доступ ко всем модулям и разборам',
+    ),
   },
   features: {
-    enableDarkMode: true,
-    enableComments: true,
-    enableProgressTracking: true,
-    autoCompleteThreshold: 0.85,
+    enableDarkMode: envBool('VITE_ENABLE_DARK_MODE', true),
+    enableComments: envBool('VITE_ENABLE_COMMENTS', true),
+    enableProgressTracking: envBool('VITE_ENABLE_PROGRESS', true),
+    autoCompleteThreshold: envNumber('VITE_AUTO_COMPLETE_THRESHOLD', 0.85),
   },
   paywall: {
-    badge: 'PRO',
-    badgeHint: 'По подписке',
-    title: 'Урок доступен по подписке',
-    subtitle:
+    badge: envString('VITE_PAYWALL_BADGE', 'PRO'),
+    badgeHint: envString('VITE_PAYWALL_HINT', 'По подписке'),
+    title: envString('VITE_PAYWALL_TITLE', 'Урок доступен по подписке'),
+    subtitle: envString(
+      'VITE_PAYWALL_SUBTITLE',
       'Откройте полный доступ, чтобы смотреть закрытые модули, разборы кейсов и скачивать материалы.',
+    ),
   },
 }
 
@@ -85,7 +123,7 @@ export function formatPrice(amount = schoolConfig.cta.coursePrice): string {
   }
 }
 
-/** Prefilled sales message for WhatsApp / Telegram handoff. */
+/** Prefill sales message for WhatsApp / Telegram handoff. */
 export function purchaseMessage(lessonTitle?: string): string {
   const { tariffName, coursePrice } = schoolConfig.cta
   const { symbol } = schoolConfig.currency
@@ -100,12 +138,11 @@ export function whatsAppLink(message = schoolConfig.cta.defaultMessage): string 
 
 export function telegramLink(message?: string): string {
   const user = schoolConfig.cta.managerTelegram.replace(/^@/, '')
-  // Prefill works best on mobile Telegram; desktop opens the chat either way.
   if (!message) return `https://t.me/${user}`
   return `https://t.me/${user}?text=${encodeURIComponent(message)}`
 }
 
-/** Apply accent palette via `data-accent` on <html> — CSS maps it to brand tokens. */
+/** Apply accent palette via `data-accent` on <html>. */
 export function applyAccentTheme(accent: AccentColor = schoolConfig.brand.accentColor): void {
   document.documentElement.dataset.accent = accent
 }
